@@ -2,26 +2,32 @@
 from flask import Blueprint,jsonify,request
 from flask_cors import CORS
 from api.models import User,db
+from flask_jwt_extended import create_access_token, get_jwt_identity, jwt_required
+
+
 
 user_bp= Blueprint("users", __name__, url_prefix="/users")
 
 CORS(user_bp)
 
 @user_bp.route("/", methods=["GET"])
+@jwt_required()
 def get_users():
     users = User.query.all()
     return jsonify([u.serialize()for u in users])
 
-@user_bp.route("/<int:user_id>", methods=["GET"])
-def get_user(user_id):
-    user= User.query.get(user_id)
+@user_bp.route("/profile", methods=["GET"])
+@jwt_required()
+def get_user():
+    user_id= get_jwt_identity()
+    user= User.query.get(int(user_id))
     if user:
         return jsonify(user.serialize()),200
     return jsonify({"msg":"Usuario no encontrado"}),404
 
 @user_bp.route("/", methods=["POST"])
 def post_user():
-    users=User.query.all()
+   
     data =request.get_json()
     username= data.get("username")
     email= data.get("email")
@@ -29,19 +35,21 @@ def post_user():
     
     if not username or not email or not password:
         return jsonify({"msg":"Faltan datos por rellenar"})
-    
-    for user in users :
-        if user.username== username or user.email== email:
-            return jsonify({"msg":"Username o email ya existente."})
+    user_is_exist=db.session.execute(db.select(User).where(User.email==email)).scalar_one_or_none()
+    if user_is_exist:
+        return jsonify({"msg":"Usuario ya existe"}),400
 
-    new_user = User(username= username, email= email, password= password, is_active=True)
+    new_user = User(username= username, email= email, is_active=True)
+    new_user.set_password(password)
     db.session.add(new_user)
     db.session.commit()
     return jsonify({"msg":"Usuario creado" })
 
-@user_bp.route("/<int:user_id>", methods=["DELETE"])
-def delete_user(user_id):
-    user= db.session.get(User,user_id)
+@user_bp.route("/", methods=["DELETE"])
+@jwt_required()
+def delete_user():
+    user_id= get_jwt_identity()
+    user= db.session.get(User,int(user_id))
     if not user :
         return jsonify("Datos no encontrados"),404
     
@@ -49,6 +57,24 @@ def delete_user(user_id):
     db.session.commit()
     return jsonify({"msg": "Usuario eliminado correctamente"})
 
+# login del user con con verificacion y token JWT
+@user_bp.route("/login", methods=["POST"])
+def login_user():
+    data= request.get_json()
+    email=data.get("email")
+    password=data.get("password")
+
+    if not email or not password:
+        return jsonify({"msg": "Faltan datos por rellenar 1"}),400
+    user=db.session.execute(db.select(User).where(User.email==email)).scalar_one_or_none()
+    if user is None:
+        return jsonify({"msg": "Faltan datos por rellenar 2"}),400
+
+    if user.check_password(password):
+        token= create_access_token(identity= str(user.id))
+        return jsonify({"msg": "ok", "token": token}),200
+    else :
+        return jsonify({"msg": "Faltan datos por rellenar 3"}),400
 
 
 

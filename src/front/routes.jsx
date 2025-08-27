@@ -13,7 +13,8 @@ import AuthLayout from "./layout/Auth.layout";
 
 import HomePage from "./pages/public/Home.page";
 import LoginPage from "./pages/auth/Login.page";
-import SinUpPage from "./pages/auth/SinUp";
+import SinUpPage from "./pages/auth/SinUp.page";
+import PerfilPage from "./pages/admin/perfil.page";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -26,6 +27,7 @@ export const router = createBrowserRouter(
 
       {/*rutas privadas*/}
       <Route element={<AdminLayout />}>
+      <Route path="profil" element={<PerfilPage/>}/>
       </Route>
 
       {/* rutas de autentificacion */}

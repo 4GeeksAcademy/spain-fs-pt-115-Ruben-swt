@@ -2,10 +2,10 @@ from typing import List
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import String, Boolean, ForeignKey,Column,Table
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from flask_bcrypt import Bcrypt
+from flask_bcrypt import generate_password_hash, check_password_hash
 
 db = SQLAlchemy()
-
-
 
 favorites_books = Table(
     "favorites_books",
@@ -29,6 +29,15 @@ class User(db.Model):
     is_active: Mapped[bool] = mapped_column(Boolean(), nullable=False)
     favo_book: Mapped[List["Book"]] = relationship(secondary= "favorites_books", passive_deletes=True)
     favo_author: Mapped[List["Author"]] = relationship(secondary= "favorites_author",passive_deletes=True)
+
+    def set_password(self, password):
+        self.password= generate_password_hash(password).decode("utf-8")
+        
+    def check_password(self, password):
+        return check_password_hash(self.password, password)
+        
+        
+
 
     def serialize(self):
         try:
@@ -61,6 +70,7 @@ class Author(db.Model):
         }
 
 class Book (db.Model):
+    
     id: Mapped[int]= mapped_column(primary_key=True)
     title: Mapped[str] = mapped_column(String(120), nullable=False)
     cover: Mapped[str] = mapped_column(String(120),  nullable=False)
