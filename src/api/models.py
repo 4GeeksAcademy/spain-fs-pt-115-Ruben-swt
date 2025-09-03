@@ -1,6 +1,6 @@
-from typing import List
+from typing import List , Optional
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import String, Boolean, ForeignKey,Column,Table
+from sqlalchemy import String, Boolean, ForeignKey,Column,Table,Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from flask_bcrypt import Bcrypt
 from flask_bcrypt import generate_password_hash, check_password_hash
@@ -25,6 +25,7 @@ class User(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(String(120), unique=True, nullable=False)
     email: Mapped[str] = mapped_column(String(120), unique=True, nullable=False)
+    img: Mapped[Optional[str]] = mapped_column(Text)
     password: Mapped[str] = mapped_column(nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean(), nullable=False)
     favo_book: Mapped[List["Book"]] = relationship(secondary= "favorites_books", passive_deletes=True)
@@ -53,6 +54,7 @@ class User(db.Model):
             "id": self.id,
             "email": self.email,
             "username": self.username,
+            "img": self.img,
             "favorite_author":f_authors,
             "favorite_books": f_books,
         }

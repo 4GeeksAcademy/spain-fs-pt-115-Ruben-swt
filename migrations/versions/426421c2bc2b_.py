@@ -1,8 +1,8 @@
 """empty message
 
-Revision ID: ed2409af88a4
+Revision ID: 426421c2bc2b
 Revises: 
-Create Date: 2025-08-18 16:10:23.990446
+Create Date: 2025-09-02 16:24:41.716513
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = 'ed2409af88a4'
+revision = '426421c2bc2b'
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -27,6 +27,7 @@ def upgrade():
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('username', sa.String(length=120), nullable=False),
     sa.Column('email', sa.String(length=120), nullable=False),
+    sa.Column('img', sa.String(length=255), nullable=False),
     sa.Column('password', sa.String(), nullable=False),
     sa.Column('is_active', sa.Boolean(), nullable=False),
     sa.PrimaryKeyConstraint('id'),

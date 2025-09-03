@@ -3,8 +3,9 @@ from flask import Blueprint,jsonify,request
 from flask_cors import CORS
 from api.models import User,db
 from flask_jwt_extended import create_access_token, get_jwt_identity, jwt_required
-
-
+import cloudinary
+import cloudinary.uploader
+import os
 
 user_bp= Blueprint("users", __name__, url_prefix="/users")
 
@@ -76,8 +77,20 @@ def login_user():
     else :
         return jsonify({"msg": "Faltan datos por rellenar 3"}),400
 
+# cloudinari endpoint
+# import cloudinary
+# import cloudinary.uploader
+@user_bp.route("/upload-img", methods=["POST"])
+@jwt_required()
+def upload_ing():
+    user_id= get_jwt_identity()
+    file =request.files.get("file")
+    user= db.session.get(User, int(user_id))
+    if not file:
+        return jsonify({"error": "No se envio el archivo mamaguevo"}), 400
+    upload_result = cloudinary.uploader.upload(file)
 
+    user.img= upload_result["secure_url"]
 
-
-
-    
+    db.session.commit()
+    return jsonify({"msg": "ya esta en la nube", "imageUrl": upload_result["secure_url"]}),200

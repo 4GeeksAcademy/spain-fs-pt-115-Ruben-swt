@@ -248,4 +248,22 @@ export const deleteAuthorFavorite = async (authorID)=>{
       error: error.message,
     };
   }
+
+ 
+
+} 
+
+export const uploadImge = async (file) => {
+  const formData =new FormData()
+  formData.append("file",file)
+
+  const response = await fetch(`${urlApi}/api/users/upload-img`, {
+    method: "POST",
+    headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+    body: formData
+  })
+  const data =await response.json()
+  return data 
 }

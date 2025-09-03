@@ -1,24 +1,35 @@
 import { useEffect, useState } from "react";
-import { getUser } from "../services/servicesUser";
-
+import { getUser, uploadImge } from "../services/servicesUser";
 export const ProfileUser = () => {
     const [user, setUser] = useState(null);
     const [error, setError] = useState(null);
 
-    useEffect(() => {
-        const getUserApi = async () => {
-            const response = await getUser();
-            console.log(response.data);
-            
-            if (response.success) {
-                setUser(response.data);
-            } else {
-                setError(response.error);
-            }
+    const [file, setFile] = useState(null);
 
-            
-        
-        };
+    console.log(file);
+
+
+
+
+    const handelClick = async () => {
+        await uploadImge(file)
+        await getUserApi()
+        setFile(null)
+    }
+    const getUserApi = async () => {
+        const response = await getUser();
+        console.log(response.data);
+
+        if (response.success) {
+            setUser(response.data);
+        } else {
+            setError(response.error);
+        }
+    };
+
+
+    useEffect(() => {
+
 
         getUserApi();
     }, []);
@@ -32,7 +43,7 @@ export const ProfileUser = () => {
     }
 
     console.log();
-    
+
 
     return (
         <div className="card" style={{ width: 380, flex: '0 0 auto' }}>
@@ -41,13 +52,17 @@ export const ProfileUser = () => {
             </div>
 
             {/* Robot emoji as profile picture */}
-            <div style={{
-                fontSize: '100px',
-                textAlign: 'center',
-                marginBottom: '1rem'
-            }}>
-                🤖
-            </div>
+            <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files[0])} />
+            <button onClick={handelClick} >Guardar</button>
+            {user.img ?
+                <img src={user.img} />
+                : <div style={{
+                    fontSize: '100px',
+                    textAlign: 'center',
+                    marginBottom: '1rem'
+                }}>
+                    🤖
+                </div>}
 
             {/* email*/}
             <p><strong>Email:</strong> {user.email}</p>
